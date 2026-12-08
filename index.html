@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生理期小日曆</title>
+<meta name="theme-color" content="#a8204a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="生理期">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, private — a pocket diary, not a medical chart
+   IDEA: a cycle ring like a pressed-flower wreath, today a small bead on it
+   PICTURE: the ring in the berry band, period arc + fertile arc + today bead
+   COLOUR and TYPE: berry dominant, blush support, honey-gold accent; Noto Sans TC
+   LAYOUT: berry band with ring + status + one big button, then calendar, numbers, history */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f9,#170d12);--ink:light-dark(#2a1520,#f7e9ef);--mut:light-dark(#7d5b68,#bc9dab);
+--berry:light-dark(#a8204a,#7d1838);--berry2:light-dark(#d64a74,#e2678d);--blush:light-dark(#fbe1e9,#3b1a27);
+--gold:light-dark(#c98a14,#e7b54f);--card:light-dark(#fff,#21121a);--line:light-dark(#f1d2dc,#432430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 18px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:var(--berry);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 36px}
+.hin{max-width:960px;margin:auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.ring{width:100%;max-width:300px;aspect-ratio:1;margin:auto}
+.ring svg{width:100%;height:100%;display:block}
+h1{font-size:15px;font-weight:500;margin:0 0 6px;opacity:.85}
+.big{font-size:clamp(34px,7vw,50px);line-height:1.08;font-weight:700;margin:0 0 8px;text-wrap:balance}
+.sub{font-size:17px;margin:0 0 20px;opacity:.92}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.pri{background:#fff;color:var(--berry);border:0;font-weight:700;font-size:17px;padding:0 26px;min-height:52px}
+.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+.wrap{max-width:960px;margin:auto;padding:28px max(5vw,16px) 48px;display:grid;gap:28px}
+h2{font-size:20px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat b{display:block;font-size:30px;line-height:1.1;color:var(--berry2)}
+.stat span{font-size:14px;color:var(--mut)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calh b{font-size:18px}
+.calh button{width:44px;padding:0}
+.calh button#addStock,.calh button#addPast{width:auto;padding:0 16px;white-space:nowrap;flex:none}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wd{font-size:13px;color:var(--mut);padding:4px 0}
+.d{aspect-ratio:1;border:0;border-radius:50%;background:transparent;padding:0;min-height:0;font-size:15px;position:relative}
+.d.o{opacity:0;pointer-events:none}
+.d.p{background:var(--berry2);color:#fff;font-weight:700}
+.d.pp{background:transparent;box-shadow:inset 0 0 0 2px var(--berry2);color:var(--berry2)}
+.d.f{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.d.ov{box-shadow:inset 0 0 0 2px var(--gold)}
+.d.t::after{content:"";position:absolute;left:50%;bottom:8%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li button{width:100%;text-align:left;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.hist .dt{font-weight:700;white-space:nowrap}
+.hist .meta{font-size:14px;color:var(--mut);text-align:right}
+.empty{color:var(--mut);margin:0}
+.note{font-size:13px;color:var(--mut);margin:0}
+dialog{border:0;border-radius:20px;padding:0;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(30,5,15,.45)}
+form{padding:22px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input[type=date],textarea{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:38px;padding:0 14px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--berry2);border-color:var(--berry2);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.del{margin-right:auto;color:var(--berry2)}
+.save{background:var(--berry2);color:#fff;border:0;font-weight:700}
+.stk{display:grid;gap:18px}
+.grp h3{font-size:15px;margin:0 0 4px;color:var(--mut);font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.it{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.it .nm{flex:1;font-weight:500;background:none;border:0;padding:0;text-align:left;border-radius:8px}
+.it .ct{min-width:4.2em;text-align:right;font-weight:700;font-size:19px;white-space:nowrap}
+.it .ct small{font-size:13px;font-weight:400;color:var(--mut);margin-left:2px}
+.st{width:44px;padding:0;font-size:20px;flex:none}
+.low{font-size:12px;color:#fff;background:var(--berry2);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap;font-weight:500}
+.alert{margin:16px 0 0;font-size:14px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 14px;display:inline-block}
+.qty{display:flex;gap:8px;align-items:center}
+.qty input{width:5.5em;text-align:center;font-size:18px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:44px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}#bead{transition:none!important}}
+@media(max-width:600px){.hin{grid-template-columns:minmax(0,1fr)}.ring{max-width:240px}.hero{text-align:center}.acts{justify-content:center}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="hin">
+    <div class="ring"><svg id="ring" viewBox="0 0 200 200" role="img" aria-label="週期圓環"></svg></div>
+    <div>
+      <h1>生理期小日曆</h1>
+      <p class="big" id="big">載入中…</p>
+      <p class="sub" id="sub">正在讀取你的紀錄</p>
+      <div class="acts" id="acts"></div>
+      <p class="alert" id="alert" hidden></p>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <div class="calh">
+      <button id="prev" aria-label="上個月">‹</button>
+      <b id="mon"></b>
+      <button id="next" aria-label="下個月">›</button>
+    </div>
+    <div class="grid" id="cal"></div>
+    <div class="leg">
+      <span><i style="background:var(--berry2)"></i>月經</span>
+      <span><i style="box-shadow:inset 0 0 0 2px var(--berry2)"></i>預測月經</span>
+      <span><i style="background:color-mix(in srgb,var(--gold) 30%,transparent)"></i>預測易孕期</span>
+      <span><i style="box-shadow:inset 0 0 0 2px var(--gold)"></i>預測排卵日</span>
+    </div>
+    <p class="note" style="margin-top:8px">點日期可以補記或修改那天的紀錄。</p>
+  </section>
+
+  <section class="card">
+    <div class="calh"><h2 style="margin:0">衛生用品庫存</h2><button id="addStock">＋ 新增庫存</button></div>
+    <div class="stk" id="stock"></div>
+    <p class="note" style="margin-top:12px">用掉一片就按 −，買了新的按「新增庫存」。點品名可以直接改數量。</p>
+  </section>
+
+  <section>
+    <div class="calh"><h2 style="margin:0">歷史紀錄</h2><button id="addPast">＋ 補記過去</button></div>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <section class="card">
+    <h2>備份</h2>
+    <p class="note" style="margin-bottom:12px">紀錄只存在這台裝置的瀏覽器裡。清除瀏覽器資料或換手機會不見，記得偶爾匯出一份備份檔，存到雲端硬碟或傳給自己。</p>
+    <div class="acts"><button id="bExp">匯出備份</button><button id="bImp">匯入備份</button></div>
+    <p class="note" id="bakInfo" style="margin-top:10px"></p>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </section>
+
+  <p class="note">預測是依你過去的週期平均推算，只供參考，不能當作避孕方法。週期明顯不規律或有不適，請諮詢醫師。</p>
+</main>
+
+<dialog id="dlg">
+  <form id="frm">
+    <h2 id="ftitle" style="margin:0">紀錄月經</h2>
+    <label>開始日期<input type="date" id="fs" required></label>
+    <label>結束日期（還沒結束可以留空）<input type="date" id="fe"></label>
+    <div><label style="margin-bottom:6px">量</label><div class="chips" id="flow"></div></div>
+    <div><label style="margin-bottom:6px">症狀</label><div class="chips" id="sym"></div></div>
+    <label>備註<textarea id="fn" rows="2" placeholder="例如：吃了止痛藥、比較累"></textarea></label>
+    <p class="note" id="ferr" style="color:var(--berry2)"></p>
+    <div class="row">
+      <button type="button" class="del" id="fdel">刪除</button>
+      <button type="button" id="fcancel">取消</button>
+      <button type="submit" class="save">儲存</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="sdlg">
+  <form id="sfrm">
+    <h2 id="stitle" style="margin:0">新增庫存</h2>
+    <div><label style="margin-bottom:6px">種類</label><div class="chips" id="scat"></div></div>
+    <div><label style="margin-bottom:6px">尺寸</label><div class="chips" id="ssize"></div></div>
+    <div><label style="margin-bottom:6px">方式</label><div class="chips" id="smode"></div></div>
+    <div><label style="margin-bottom:6px" for="sq">數量</label>
+      <div class="qty"><button type="button" class="st" id="sminus" aria-label="減少">−</button><input type="number" id="sq" min="0" max="999" inputmode="numeric"><button type="button" class="st" id="splus" aria-label="增加">＋</button><span id="sunit"></span></div>
+    </div>
+    <p class="note" id="snow"></p>
+    <p class="note" id="serr" style="color:var(--berry2)"></p>
+    <div class="row">
+      <button type="button" class="del" id="sdel">移除這項</button>
+      <button type="button" id="scancel">取消</button>
+      <button type="submit" class="save">儲存</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const md=d=>(d.getMonth()+1)+'/'+d.getDate();
+const WK='日一二三四五六';
+const FLOWS=['少','中','多'];
+const SYMS=['經痛','腰痛','頭痛','腹脹','胸脹','情緒起伏','疲倦','長痘痘'];
+const now=new Date();const T=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+
+let db=null,rows=[],ready=false,view=new Date(T.getFullYear(),T.getMonth(),1),editId=null,delArm=false;
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)}
+
+function model(){
+  const ps=rows.filter(r=>r.start).slice().sort((a,b)=>a.start<b.start?-1:1);
+  const cyc=[];for(let i=1;i<ps.length;i++){const g=diff(pd(ps[i-1].start),pd(ps[i].start));if(g>=15&&g<=60)cyc.push(g)}
+  const lens=ps.filter(p=>p.end).map(p=>diff(pd(p.start),pd(p.end))+1).filter(n=>n>0&&n<15);
+  const avg=a=>a.length?Math.round(a.slice(-6).reduce((s,x)=>s+x,0)/Math.min(a.length,6)):null;
+  const C=avg(cyc)||28,L=avg(lens)||5;
+  const last=ps[ps.length-1]||null;
+  let ongoing=false;
+  if(last&&!last.end){const k=diff(pd(last.start),T);ongoing=k>=0&&k<10}
+  const nxt=last?add(pd(last.start),C):null;
+  return{ps,cyc,C,L,last,ongoing,nxt,hasC:cyc.length>0,hasL:lens.length>0};
+}
+
+function arc(r,a0,a1){const p=a=>[100+r*Math.sin(a*2*Math.PI),100-r*Math.cos(a*2*Math.PI)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>.5?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`}
+
+function drawRing(m){
+  const s=$('ring');const C=m.C;
+  let day=m.last?diff(pd(m.last.start),T)+1:null;
+  const len=m.last&&m.last.end?diff(pd(m.last.start),pd(m.last.end))+1:m.L;
+  const ov=C-14,f0=ov-5,f1=ov+1;
+  let h=`<circle cx="100" cy="100" r="78" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="16"/>`;
+  for(let i=0;i<C;i++){const a=i/C;h+=`<circle cx="${(100+92*Math.sin(a*2*Math.PI)).toFixed(1)}" cy="${(100-92*Math.cos(a*2*Math.PI)).toFixed(1)}" r="1.3" fill="rgba(255,255,255,.35)"/>`}
+  h+=`<path d="${arc(78,0,Math.min(len,C)/C-.004)}" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>`;
+  if(f0>len)h+=`<path d="${arc(78,(f0-1)/C,f1/C)}" fill="none" stroke="#f3c15a" stroke-width="16" stroke-linecap="round" opacity=".9"/>`;
+  if(day&&day>0){const a=Math.min(day-.5,C-.5)/C;h+=`<circle id="bead" cx="${(100+78*Math.sin(a*2*Math.PI)).toFixed(1)}" cy="${(100-78*Math.cos(a*2*Math.PI)).toFixed(1)}" r="11" fill="#fff" stroke="#a8204a" stroke-width="4"/>`}
+  h+=`<text x="100" y="96" text-anchor="middle" fill="#fff" font-size="40" font-weight="700">${day&&day>0?day:'–'}</text><text x="100" y="122" text-anchor="middle" fill="rgba(255,255,255,.85)" font-size="14">${day&&day>0?'週期第幾天':'尚無紀錄'}</text>`;
+  s.innerHTML=h;
+}
+
+function renderHero(m){
+  const acts=$('acts');
+  if(!ready){return}
+  if(!m.last){$('big').textContent='開始第一筆紀錄';$('sub').textContent='月經來的那天按一下就好，之後會自動幫你推算下一次。';}
+  else if(m.ongoing){const k=diff(pd(m.last.start),T)+1;$('big').textContent='經期第 '+k+' 天';$('sub').textContent=md(pd(m.last.start))+' 開始・結束時記得按一下';}
+  else{const d=diff(T,m.nxt);
+    if(d>0){$('big').textContent='還有 '+d+' 天';$('sub').textContent='預計下次月經 '+md(m.nxt)+'（週'+WK[m.nxt.getDay()]+'）・上次 '+md(pd(m.last.start));}
+    else if(d===0){$('big').textContent='預計就是今天';$('sub').textContent='來了的話按下方按鈕記錄。';}
+    else{$('big').textContent='晚了 '+(-d)+' 天';$('sub').textContent='原本預計 '+md(m.nxt)+'・上次 '+md(pd(m.last.start));}
+  }
+  acts.innerHTML=m.ongoing
+    ?`<button class="pri" id="bEnd">月經結束了（今天）</button><button class="ghost" id="bEdit">修改這次</button>`
+    :`<button class="pri" id="bStart">月經來了（今天）</button><button class="ghost" id="bPast">補記其他日期</button>`;
+  if(m.ongoing){$('bEnd').onclick=()=>save({...m.last,end:fd(T)},'已記錄結束');$('bEdit').onclick=()=>openDlg(m.last)}
+  else{$('bStart').onclick=()=>save({id:'p'+Date.now(),start:fd(T),end:null,flow:'',symptoms:[],note:''},'已記錄：今天開始');$('bPast').onclick=()=>openDlg(null)}
+}
+
+function renderStats(m){
+  const items=[
+    [m.C+' 天','平均週期'+(m.hasC?'（近 '+Math.min(m.cyc.length,6)+' 次）':'（預設值）')],
+    [m.L+' 天','平均經期'+(m.hasL?'':'（預設值）')],
+    [m.nxt?md(m.nxt):'–','預計下次'],
+    [m.nxt?md(add(m.nxt,-14)):'–','預計排卵日']];
+  $('stats').innerHTML=items.map(([v,l])=>`<div class="card stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+
+function dayInfo(m){
+  const map={};
+  for(const p of m.ps){const s=pd(p.start);const e=p.end?pd(p.end):(m.ongoing&&p===m.last?T:add(s,m.L-1));for(let d=s;d<=e;d=add(d,1))map[fd(d)]={k:'p',id:p.id}}
+  if(m.nxt){for(let c=0;c<4;c++){const st=add(m.nxt,c*m.C);
+    if(c===0&&diff(T,st)<0&&!m.ongoing){}
+    for(let i=0;i<m.L;i++){const k=fd(add(st,i));if(!map[k])map[k]={k:'pp'}}
+    const ov=add(st,-14);for(let i=-5;i<=1;i++){const k=fd(add(ov,i));if(!map[k])map[k]={k:i===0?'f ov':'f'}}}}
+  return map;
+}
+
+function renderCal(m){
+  const y=view.getFullYear(),mo=view.getMonth();$('mon').textContent=y+' 年 '+(mo+1)+' 月';
+  const map=dayInfo(m);const first=new Date(y,mo,1).getDay();const n=new Date(y,mo+1,0).getDate();
+  let h=[...WK].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<first;i++)h+=`<button class="d o" tabindex="-1" aria-hidden="true"></button>`;
+  for(let d=1;d<=n;d++){const dt=new Date(y,mo,d);const k=fd(dt);const inf=map[k];
+    h+=`<button class="d ${inf?inf.k:''} ${k===fd(T)?'t':''}" data-k="${k}" aria-label="${mo+1}月${d}日">${d}</button>`}
+  $('cal').innerHTML=h;
+  $('cal').onclick=e=>{const b=e.target.closest('.d[data-k]');if(!b||!ready)return;const inf=map[b.dataset.k];
+    if(inf&&inf.id)openDlg(rows.find(r=>r.id===inf.id));else openDlg(null,b.dataset.k)};
+}
+
+function renderHist(m){
+  const ps=m.ps.slice().reverse();
+  if(!ready){$('hist').innerHTML='';return}
+  if(!ps.length){$('hist').innerHTML='<li><p class="empty">還沒有紀錄。可以用「補記過去」把記得的日期補進來，紀錄越多預測越準。</p></li>';return}
+  $('hist').innerHTML=ps.map((p,i)=>{const s=pd(p.start);const len=p.end?diff(s,pd(p.end))+1:null;
+    const prev=ps[i+1];const gap=prev?diff(pd(prev.start),s):null;
+    const meta=[len?len+' 天':'進行中',gap?'週期 '+gap+' 天':'',p.flow?'量'+p.flow:'',(p.symptoms||[]).join('、')].filter(Boolean).join('・');
+    return`<li><button data-id="${esc(p.id)}"><span class="dt">${s.getFullYear()}/${md(s)}${p.end?' – '+md(pd(p.end)):''}</span><span class="meta">${esc(meta)}${p.note?'<br>'+esc(p.note):''}</span></button></li>`}).join('');
+  $('hist').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openDlg(rows.find(r=>r.id===b.dataset.id))};
+}
+
+// ---- 衛生用品庫存 ----
+const CATS=[
+  {k:'day',n:'衛生棉・日用',u:'片',low:5,s:[['17','17cm'],['20','20.5cm'],['23','23cm'],['25','25cm'],['28','28cm']]},
+  {k:'night',n:'衛生棉・夜用',u:'片',low:5,s:[['29','29cm'],['32','32cm'],['35','35cm'],['38','38cm'],['42','42cm']]},
+  {k:'liner',n:'護墊',u:'片',low:5,s:[['15','15cm'],['17','17.5cm']]},
+  {k:'tampon',n:'棉條',u:'條',low:3,s:[['light','輕量型'],['regular','一般型'],['super','大量型'],['superplus','超大量型']]},
+  {k:'pants',n:'安睡褲',u:'件',low:2,s:[['M','M'],['L','L'],['XL','XL']]}];
+const ITEM={};for(const c of CATS)for(const[code,n]of c.s)ITEM[c.k+'-'+code]={cat:c,code,n};
+let stock={},stockReady=false;const pend={};
+const short=it=>(it.cat.k==='day'?'日用 ':it.cat.k==='night'?'夜用 ':it.cat.n+' ')+it.n;
+
+function renderStock(){
+  const el=$('stock');
+  if(!stockReady){el.innerHTML='<p class="empty">載入中…</p>';return}
+  const groups=CATS.map(c=>{const its=c.s.map(([code])=>c.k+'-'+code).filter(id=>stock[id]);if(!its.length)return'';
+    const tot=its.reduce((a,id)=>a+stock[id].count,0);
+    return`<div class="grp"><h3><span>${c.n}</span><span>共 ${tot} ${c.u}</span></h3>`+its.map(id=>{const it=ITEM[id],n=stock[id].count;
+      return`<div class="it"><button type="button" class="nm" data-e="${id}">${esc(it.n)}${n===0?'<span class="low">用完了</span>':n<=c.low?'<span class="low">快用完</span>':''}</button><span class="ct">${n}<small>${c.u}</small></span><button type="button" class="st" data-d="-1" data-id="${id}" aria-label="${esc(it.n)}減一" ${n===0?'disabled':''}>−</button><button type="button" class="st" data-d="1" data-id="${id}" aria-label="${esc(it.n)}加一">＋</button></div>`}).join('')+'</div>'}).join('');
+  el.innerHTML=groups||'<p class="empty">還沒有庫存。按「新增庫存」把家裡的衛生棉、棉條、安睡褲數量記進來。</p>';
+  const lows=Object.keys(stock).filter(id=>stock[id].count<=ITEM[id].cat.low).map(id=>short(ITEM[id])+' 剩 '+stock[id].count+' '+ITEM[id].cat.u);
+  const a=$('alert');a.hidden=!lows.length;a.textContent=lows.length?'該補貨了：'+lows.join('、'):'';
+}
+$('stock').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e){openStock(b.dataset.e);return}
+  if(b.dataset.id)bump(b.dataset.id,+b.dataset.d)};
+function bump(id,d){const it=stock[id];if(!it)return;it.count=Math.max(0,Math.min(9999,it.count+d));renderStock();queue(id)}
+function queue(id){clearTimeout(pend[id]);pend[id]=setTimeout(()=>writeStock(id),700)}
+async function writeStock(id){
+  const it=ITEM[id];
+  try{await db.collection('stock').doc(id).set({cat:it.cat.k,code:it.code,count:stock[id].count,updated:new Date().toISOString()})}
+  catch(e){toast('庫存儲存失敗：裝置儲存空間可能不足')}
+  finally{delete pend[id]}
+}
+function pick(el,opts,sel,on){
+  el.innerHTML=opts.map(([v,l])=>`<button type="button" aria-pressed="${v===sel}" data-v="${esc(v)}">${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of el.children)x.setAttribute('aria-pressed',String(x===b));on&&on(b.dataset.v)};
+}
+const val=el=>[...el.children].find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.v;
+let sCat='day',sCode='23',sMode='add';
+function sId(){return sCat+'-'+sCode}
+function sPreview(){
+  const id=sId(),it=ITEM[id];if(!it){$('snow').textContent='';return}
+  const cur=stock[id]?stock[id].count:0,q=Math.max(0,parseInt($('sq').value)||0),nx=sMode==='add'?cur+q:q;
+  $('sunit').textContent=it.cat.u;$('snow').textContent='目前 '+cur+' '+it.cat.u+' → 儲存後 '+nx+' '+it.cat.u;
+  $('sdel').hidden=!stock[id];$('sdel').textContent='移除這項';delArm=false;
+}
+function sSizes(keep){const c=CATS.find(x=>x.k===sCat);if(!keep||!c.s.some(s=>s[0]===sCode))sCode=c.s[Math.min(2,c.s.length-1)][0];
+  pick($('ssize'),c.s,sCode,v=>{sCode=v;sPreview()})}
+function openStock(id){
+  $('serr').textContent='';
+  if(id&&ITEM[id]){sCat=ITEM[id].cat.k;sCode=ITEM[id].code;sMode='set';$('sq').value=stock[id]?stock[id].count:0;$('stitle').textContent='修改數量'}
+  else{sMode='add';$('sq').value=10;$('stitle').textContent='新增庫存'}
+  pick($('scat'),CATS.map(c=>[c.k,c.n]),sCat,v=>{sCat=v;sSizes(false);sPreview()});
+  sSizes(true);
+  pick($('smode'),[['add','加上（買了新的）'],['set','直接設定為']],sMode,v=>{sMode=v;sPreview()});
+  sPreview();$('sdlg').showModal();
+}
+$('sq').oninput=sPreview;
+$('sminus').onclick=()=>{$('sq').value=Math.max(0,(parseInt($('sq').value)||0)-1);sPreview()};
+$('splus').onclick=()=>{$('sq').value=Math.min(999,(parseInt($('sq').value)||0)+1);sPreview()};
+$('scancel').onclick=()=>$('sdlg').close();
+$('addStock').onclick=()=>{if(stockReady)openStock(null)};
+$('sdel').onclick=async()=>{
+  if(!delArm){delArm=true;$('sdel').textContent='確定移除？';return}
+  const id=sId();clearTimeout(pend[id]);delete pend[id];
+  try{await db.collection('stock').doc(id).delete();delete stock[id];renderStock();$('sdlg').close();toast('已移除')}catch(e){$('serr').textContent='移除失敗，請再試一次。'}
+};
+$('sfrm').onsubmit=async e=>{e.preventDefault();
+  if(!db){$('serr').textContent='這個瀏覽器無法儲存資料（可能是無痕模式）。';return}
+  const id=sId(),q=Math.max(0,Math.min(999,parseInt($('sq').value)||0));
+  const cur=stock[id]?stock[id].count:0;
+  if(sMode==='add'&&q===0){$('serr').textContent='請輸入要加上的數量';return}
+  stock[id]={count:Math.min(9999,sMode==='add'?cur+q:q)};clearTimeout(pend[id]);pend[id]=1;
+  await writeStock(id);renderStock();$('sdlg').close();toast('庫存已更新');
+};
+
+function render(){const m=model();drawRing(m);renderHero(m);renderStats(m);renderCal(m);renderHist(m);renderStock()}
+
+function chips(el,opts,sel,multi){
+  el.innerHTML=opts.map(o=>`<button type="button" aria-pressed="${multi?sel.includes(o):sel===o}" data-v="${o}">${o}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(!multi)for(const x of el.children)if(x!==b)x.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')};
+}
+
+function openDlg(p,dateK){
+  editId=p?p.id:null;delArm=false;$('ferr').textContent='';
+  $('ftitle').textContent=p?'修改紀錄':'補記月經';
+  $('fs').value=p?p.start:(dateK||fd(T));$('fe').value=p&&p.end?p.end:'';$('fs').max=fd(T);$('fe').max=fd(T);
+  chips($('flow'),FLOWS,p?p.flow||'':'',false);chips($('sym'),SYMS,p?p.symptoms||[]:[],true);
+  $('fn').value=p?p.note||'':'';
+  $('fdel').hidden=!p;$('fdel').textContent='刪除';
+  $('dlg').showModal();
+}
+$('fcancel').onclick=()=>$('dlg').close();
+$('fdel').onclick=async()=>{
+  if(!delArm){delArm=true;$('fdel').textContent='確定刪除？';return}
+  try{await db.collection('periods').doc(editId).delete();$('dlg').close();toast('已刪除')}catch(e){$('ferr').textContent='刪除失敗，請再試一次。'}
+};
+$('frm').onsubmit=e=>{e.preventDefault();
+  const s=$('fs').value,en=$('fe').value||null;
+  if(!s){$('ferr').textContent='請選開始日期';return}
+  if(en&&en<s){$('ferr').textContent='結束日期不能早於開始日期';return}
+  const clash=rows.find(r=>r.id!==editId&&r.start===s);if(clash){$('ferr').textContent='這天已經有一筆紀錄了';return}
+  const old=rows.find(r=>r.id===editId);
+  save({...(old||{}),id:editId||'p'+Date.now(),start:s,end:en,
+    flow:[...$('flow').children].find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.v||'',
+    symptoms:[...$('sym').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.v),
+    note:$('fn').value.trim().slice(0,300)},'已儲存').then(ok=>{if(ok)$('dlg').close()});
+};
+
+async function save(p,msg){
+  if(!db){toast('這個瀏覽器無法儲存資料（可能是無痕模式）');return false}
+  const{id,...data}=p;data.updated=new Date().toISOString();
+  try{await db.collection('periods').doc(id).set(data);toast(msg);return true}
+  catch(e){toast('儲存失敗：裝置儲存空間可能不足');$('ferr').textContent='儲存失敗：裝置儲存空間可能不足。';return false}
+}
+
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal(model())};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal(model())};
+$('addPast').onclick=()=>{if(ready)openDlg(null)};
+
+render();
+
+const fail=t=>{$('big').textContent='無法讀取紀錄';$('sub').textContent=t;if(!stockReady)$('stock').innerHTML='<p class="empty">'+esc(t)+'</p>'};
+
+// ---- 本機儲存（localStorage），介面和原本的 db 一樣 ----
+const KEY='period-diary-v1',BAK='period-diary-lastbackup';
+const subs={periods:[],stock:[]};
+function loadAll(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');return{periods:o.periods&&typeof o.periods==='object'?o.periods:{},stock:o.stock&&typeof o.stock==='object'?o.stock:{}}}catch(e){return{periods:{},stock:{}}}}
+function saveAll(a){localStorage.setItem(KEY,JSON.stringify(a))}
+const snapOf=(a,n)=>({docs:Object.entries(a[n]).map(([id,x])=>({id,data:()=>x}))});
+function emit(){const a=loadAll();for(const n in subs)for(const f of subs[n])f(snapOf(a,n))}
+function makeDb(){
+  localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');
+  return{collection:n=>({
+    doc:id=>({
+      set:async d=>{const a=loadAll();a[n][id]=d;saveAll(a);emit()},
+      delete:async()=>{const a=loadAll();delete a[n][id];saveAll(a);emit()}}),
+    onSnapshot:(f,err)=>{subs[n].push(f);try{f(snapOf(loadAll(),n))}catch(e){err&&err(e)}}})};
+}
+window.addEventListener('storage',e=>{if(e.key===KEY)emit()});
+try{db=makeDb()}catch(e){db=null}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+(()=>{
+  if(!db){fail('這個瀏覽器無法儲存資料（可能是無痕模式），請換一般模式開啟。');return}
+  db.collection('periods').onSnapshot(snap=>{
+    rows=snap.docs.map(d=>{const x=d.data();return{id:d.id,start:typeof x.start==='string'?x.start:'',end:typeof x.end==='string'?x.end:null,flow:FLOWS.includes(x.flow)?x.flow:'',symptoms:Array.isArray(x.symptoms)?x.symptoms.filter(s=>SYMS.includes(s)):[],note:typeof x.note==='string'?x.note:''}}).filter(r=>/^\d{4}-\d\d-\d\d$/.test(r.start));
+    ready=true;render();
+  },err=>fail('讀取失敗，請重新整理頁面。'));
+  db.collection('stock').onSnapshot(snap=>{
+    const next={};
+    for(const d of snap.docs){if(!ITEM[d.id])continue;const c=Number(d.data().count);next[d.id]={count:Number.isFinite(c)?Math.max(0,Math.min(9999,Math.round(c))):0}}
+    for(const id in pend)if(stock[id])next[id]=stock[id];
+    stock=next;stockReady=true;renderStock();
+  },err=>{stockReady=true;$('stock').innerHTML='<p class="empty">庫存讀取失敗，請重新整理頁面。</p>'});
+})();
+
+// ---- 備份 ----
+function bakText(){
+  let t='';try{t=localStorage.getItem(BAK)||''}catch(e){}
+  $('bakInfo').textContent=t?'上次匯出：'+t.slice(0,10):'還沒有匯出過備份。';
+}
+bakText();
+$('bExp').onclick=()=>{
+  for(const id in pend){clearTimeout(pend[id]);writeStock(id)}
+  const a=loadAll();
+  const blob=new Blob([JSON.stringify({app:'period-diary',version:1,exported:new Date().toISOString(),...a},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const l=document.createElement('a');
+  l.href=url;l.download='生理期備份-'+fd(T)+'.json';document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  try{localStorage.setItem(BAK,new Date().toISOString())}catch(e){}
+  bakText();toast('已匯出備份檔');
+};
+$('bImp').onclick=()=>$('impFile').click();
+$('impFile').onchange=async()=>{
+  const f=$('impFile').files[0];$('impFile').value='';if(!f)return;
+  let o;try{o=JSON.parse(await f.text())}catch(e){toast('這不是備份檔');return}
+  if(!o||o.app!=='period-diary'||!o.periods||typeof o.periods!=='object'||!o.stock||typeof o.stock!=='object'){toast('這不是生理期小日曆的備份檔');return}
+  const n=Object.keys(o.periods).length;
+  if(!confirm('要用備份檔（'+n+' 筆月經紀錄）取代目前這台裝置上的所有資料嗎？目前的資料會被覆蓋。'))return;
+  for(const id in pend){clearTimeout(pend[id]);delete pend[id]}
+  try{saveAll({periods:o.periods,stock:o.stock});emit();toast('已匯入 '+n+' 筆紀錄')}catch(e){toast('匯入失敗：裝置儲存空間可能不足')}
+};
+}
+</script>
+</body>
+</html>
